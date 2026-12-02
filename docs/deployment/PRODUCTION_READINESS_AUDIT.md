@@ -1,7 +1,7 @@
 # AgriShield — Production Deployment Readiness Audit (Milestone 09)
 
 **Audit Scope:** Pre-deployment inspection of `C:\Users\kisha\OneDrive\Desktop\AgriShield` for deployment to **Vercel** (Frontend), **Render** (Backend API), **Neon** (PostgreSQL), and **Cloudinary** (Persistent File Storage).  
-**Status:** Audit complete; no production deployment or code edits performed yet.
+**Status:** Milestone 10 code preparation completed & locally verified; awaiting hosting/account provisioning and deployment.
 
 ---
 
@@ -36,14 +36,19 @@
 
 ---
 
-## 3. Deployment Blockers
+## 3. Deployment Blockers (Status After Milestone 10)
 
-1. **Vercel SPA Routing Missing (`client/vercel.json`):** `client/src/App.tsx` uses `BrowserRouter`. Direct loads or page refreshes on routes such as `/advisory`, `/image-analyzer`, `/soil-test`, `/dashboard`, `/login`, `/register`, or `/pesticides/:moduleSlug` will return HTTP `404` on Vercel without a rewrite rule to `/index.html`.
-2. **Frontend `VITE_API_BASE_URL` Fallback Breaks Cross-Origin Production:** In `client/src/services/apiConfig.ts`, omitting `VITE_API_BASE_URL` falls back to `${protocol}//${window.location.hostname}:5000` (which points to `<vercel-domain>:5000` instead of the Render API URL).
-3. **Ephemeral Soil Test Report Storage (`env.uploadDir`):** Render's local filesystem is ephemeral and resets on restarts, deploys, or scaling. Storing `SoilTest` PDFs/images on local disk (`./uploads/soil-reports`) will lose uploaded files, and `reportFilePath` currently stores only a local filename rather than a durable cloud asset reference.
-4. **Render Build Script Misses `prisma generate`:** `server/package.json` sets `"build": "tsc"` without running `prisma generate`. A clean Render build without `npx prisma generate` will fail or ship an ungenerated Prisma client.
-5. **Neon Connection Pooling & Direct Migration URL:** `server/prisma/schema.prisma` sets `url = env("DATABASE_URL")` without `directUrl = env("DIRECT_URL")`. Running `prisma migrate deploy` against a Neon PgBouncer `-pooler` URL can fail on advisory locks unless a direct non-pooled URL is supplied.
-6. **Public API Security Gaps:** No `helmet` security headers, no `app.set('trust proxy', 1)` for Render's proxy, and no rate limiting on `/api/auth/*` (brute-force protection) or `/api/image-analysis/analyze` (external Gemini Vision API quota protection).
+1. **[Resolved in Code] Vercel SPA Routing Missing (`client/vercel.json`):** Added `client/vercel.json` rewrite `/(.*) -> /index.html`.
+2. **[Resolved in Code] Frontend `VITE_API_BASE_URL` Production Guard:** Updated `client/src/services/apiConfig.ts` and `client/src/layouts/MainLayout.tsx` so production builds require `VITE_API_BASE_URL` instead of silently falling back to `:5000` / `localhost`.
+3. **[Resolved in Code] Ephemeral Soil Test Report Storage:** Added `server/src/services/storage/reportStorage.service.ts` (Cloudinary persistent storage in production, local disk fallback in development) and moved Multer uploads (`upload.ts`) to `multer.memoryStorage()` for both soil reports and AI image analysis.
+4. **[Resolved in Code] Render Build Script (`prisma generate`):** Updated `server/package.json` `"build"` to `node scripts/safePrismaGenerate.cjs && tsc` and added `"prisma:deploy": "prisma migrate deploy"`.
+5. **[Resolved in Code] Neon Connection Pooling & Direct Migration URL:** Added `directUrl = env("DIRECT_URL")` in `server/prisma/schema.prisma` (Prisma `5.22.0` preserved).
+6. **[Resolved in Code] Public API Security Hardening:** Added `app.set('trust proxy', 1)`, `helmet`, `express-rate-limit` on `/api/auth/login`, `/api/auth/register`, and `/api/image-analysis/analyze`, and strict `NODE_ENV=production` validation rejecting missing, placeholder, or `< 32`-char `JWT_SECRET` values.
+
+### Remaining Manual Blockers (External Provisioning Only)
+- Provision Neon PostgreSQL database, configure `DATABASE_URL` & `DIRECT_URL`, and execute `npm run prisma:deploy --prefix server`.
+- Provision Cloudinary account/credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) and verify PDF/raw asset delivery settings.
+- Create Render Web Service and Vercel project with production environment variables (`VITE_API_BASE_URL`, `CLIENT_ORIGIN`, `ALLOW_LAN_CORS=false`, `JWT_SECRET`, `AI_API_KEY`, etc.).
 
 ---
 
@@ -159,7 +164,7 @@
 ### Render (Backend Web Service)
 - **Root Directory:** `server`
 - **Runtime:** `Node` (Node 20/22 LTS)
-- **Build Command:** `npm install && npx prisma generate && npm run build`
+- **Build Command:** `npm install --include=dev && npm run build` (ensures `devDependencies` such as `typescript`, `prisma`, and `@types/*` are installed when `NODE_ENV=production` is configured, then runs `safePrismaGenerate.cjs && tsc`)
 - **Start Command:** `npm start` (`node dist/server.js`) — or `npx prisma migrate deploy && npm start` for automated migration on deploy
 - **Health Check Path:** `/api/health`
 - **Environment Variables:** `NODE_ENV`, `HOST`, `CLIENT_ORIGIN`, `ALLOW_LAN_CORS`, `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
@@ -185,13 +190,13 @@
 
 ## 11. Pre-Deployment & Post-Deployment Testing Checklist
 
-### Pre-Deployment (Local Verification)
-- [ ] `npm run typecheck` passes with `0` errors
-- [ ] `npm run build --prefix client` passes cleanly
-- [ ] `npm run build --prefix server` passes cleanly (with `prisma generate && tsc`)
-- [ ] `npm test --prefix server` passes all 23+ tests without skipped assertions
-- [ ] Local disk fallback for soil test uploads still works without Cloudinary credentials set
-- [ ] `git status` confirms no `.env`, `uploads/`, or credential files are staged/tracked
+### Pre-Deployment (Local Verification — Completed)
+- [x] `npm run typecheck` passes with `0` errors
+- [x] `npm run build --prefix client` passes cleanly
+- [x] `npm run build --prefix server` passes cleanly (with `safePrismaGenerate.cjs && tsc`)
+- [x] `npm test --prefix server` passes all 28 tests without skipped assertions (includes `productionReadiness.test.mjs`)
+- [x] Local disk fallback for soil test uploads still works without Cloudinary credentials set
+- [x] `git ls-files` confirms no `.env` credential files are tracked
 
 ### Post-Deployment (Live Production Smoke Test)
 - [ ] `GET https://<render-api>/api/health` returns `200` with `databaseConfigured: true`
