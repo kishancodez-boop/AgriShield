@@ -144,9 +144,15 @@ export const analyzeAndSaveAgriculturalImage = async (params: {
 
   let imageBuffer: Buffer;
   try {
-    imageBuffer = fs.readFileSync(file.path);
+    if (file.buffer && file.buffer.length > 0) {
+      imageBuffer = file.buffer;
+    } else if (file.path) {
+      imageBuffer = fs.readFileSync(file.path);
+    } else {
+      throw new AppError('Uploaded agricultural image file is empty.', 400);
+    }
   } finally {
-    // Delete temporary uploaded file immediately after reading into memory
+    // Delete any temporary uploaded file if present on disk
     cleanupUploadedFile(file.path);
   }
 

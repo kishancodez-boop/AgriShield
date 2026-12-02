@@ -5,18 +5,22 @@
   "description": "AgriShield REST API built with Express, TypeScript, Zod, and Prisma ORM",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "node scripts/safePrismaGenerate.cjs && tsc",
     "start": "node dist/server.js",
-    "test": "node --test tests/recommendation.test.mjs tests/authAndOwnership.test.mjs tests/qaRegression.test.mjs tests/imageAnalysis.test.mjs",
+    "test": "node --test tests/recommendation.test.mjs tests/authAndOwnership.test.mjs tests/qaRegression.test.mjs tests/imageAnalysis.test.mjs tests/productionReadiness.test.mjs",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev"
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
     "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "zod": "^3.23.8"

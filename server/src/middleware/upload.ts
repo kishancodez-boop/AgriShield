@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
 import multer, { FileFilterCallback } from 'multer';
 import { Request, Response, NextFunction } from 'express';
 import { env } from '../config/env';
@@ -22,25 +21,13 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/webp',
 ]);
 
-// Ensure upload directories exist outside public/executable directories
-fs.mkdirSync(env.uploadDir, { recursive: true });
-fs.mkdirSync(env.tempImageDir, { recursive: true });
+// Ensure local dev upload folders exist when running outside cloud storage
+if (!env.isProduction) {
+  fs.mkdirSync(env.uploadDir, { recursive: true });
+  fs.mkdirSync(env.tempImageDir, { recursive: true });
+}
 
-const createDiskStorage = (
-  targetDir: string,
-  allowedExtensions: Set<string>
-) =>
-  multer.diskStorage({
-    destination: (_req, _file, cb) => {
-      cb(null, targetDir);
-    },
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      const safeExt = allowedExtensions.has(ext) ? ext : '';
-      const uniqueName = `${Date.now()}-${crypto.randomUUID()}${safeExt}`;
-      cb(null, uniqueName);
-    },
-  });
+const memoryStorage = multer.memoryStorage();
 
 const reportFileFilter = (
   _req: Request,
@@ -85,7 +72,7 @@ const analyzerImageFilter = (
 };
 
 const multerReportUpload = multer({
-  storage: createDiskStorage(env.uploadDir, ALLOWED_REPORT_EXTENSIONS),
+  storage: memoryStorage,
   fileFilter: reportFileFilter,
   limits: {
     fileSize: MAX_REPORT_SIZE_BYTES,
@@ -94,7 +81,7 @@ const multerReportUpload = multer({
 });
 
 const multerAnalyzerImageUpload = multer({
-  storage: createDiskStorage(env.tempImageDir, ALLOWED_IMAGE_EXTENSIONS),
+  storage: memoryStorage,
   fileFilter: analyzerImageFilter,
   limits: {
     fileSize: MAX_ANALYZER_IMAGE_BYTES,
