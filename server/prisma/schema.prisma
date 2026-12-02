@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Farmer {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  phone        String?
+  location     String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  farms         Farm[]
+  soilTests     SoilTest[]
+  advisories    Advisory[]
+  imageAnalyses ImageAnalysis[]
+}
+
+model Farm {
+  id        String     @id @default(cuid())
+  farmerId  String
+  farmName  String?
+  location  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  farmer    Farmer     @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  soilTests SoilTest[]
+
+  @@index([farmerId])
+}
+
+model SoilTest {
+  id                     String     @id @default(cuid())
+  farmId                 String?
+  farmerId               String?
+  ph                     Float
+  electricalConductivity Float
+  organicCarbon          Float
+  nitrogen               Float
+  phosphorus             Float
+  potassium              Float
+  zinc                   Float?
+  iron                   Float?
+  sulphur                Float?
+  boron                  Float?
+  nutrientUnits          Json
+  reportFilePath         String?
+  reportFileName         String?
+  reportMimeType         String?
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+
+  farm                   Farm?      @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  farmer                 Farmer?    @relation(fields: [farmerId], references: [id], onDelete: SetNull)
+  advisories             Advisory[]
+
+  @@index([farmId])
+  @@index([farmerId])
+}
+
+model Crop {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  scientificName   String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  pestObservations PestObservation[]
+  advisories       Advisory[]
+}
+
+model PestObservation {
+  id              String     @id @default(cuid())
+  cropId          String
+  pestName        String
+  symptoms        String?
+  severity        String?
+  observationDate DateTime   @default(now())
+  createdAt       DateTime   @default(now())
+
+  crop            Crop       @relation(fields: [cropId], references: [id], onDelete: Cascade)
+  advisories      Advisory[]
+
+  @@index([cropId])
+}
+
+model Advisory {
+  id                 String           @id @default(cuid())
+  farmerId           String?
+  soilTestId         String?
+  cropId             String?
+  pestObservationId  String?
+  recommendationType String
+  recommendationData Json
+  sourceReferences   String?
+  createdAt          DateTime         @default(now())
+
+  farmer             Farmer?          @relation(fields: [farmerId], references: [id], onDelete: SetNull)
+  soilTest           SoilTest?        @relation(fields: [soilTestId], references: [id], onDelete: SetNull)
+  crop               Crop?            @relation(fields: [cropId], references: [id], onDelete: SetNull)
+  pestObservation    PestObservation? @relation(fields: [pestObservationId], references: [id], onDelete: SetNull)
+
+  @@index([farmerId])
+  @@index([soilTestId])
+  @@index([cropId])
+  @@index([pestObservationId])
+}
+
+model ImageAnalysis {
+  id              String   @id @default(cuid())
+  farmerId        String?
+  imageCategory   String
+  identification  String
+  confidenceLevel String
+  analysisResult  Json
+  createdAt       DateTime @default(now())
+
+  farmer          Farmer?  @relation(fields: [farmerId], references: [id], onDelete: SetNull)
+
+  @@index([farmerId])
+}

@@ -1,0 +1,107 @@
+{
+  "brand": {
+    "name": "AgriShield",
+    "subtitle": "Agricultural Advisory System"
+  },
+  "nav": {
+    "home": "Home",
+    "advisory": "Get Advisory",
+    "imageAnalyzer": "AI Image Analyzer",
+    "soilTest": "Soil Test",
+    "organic": "Organic Farming",
+    "pesticides": "Pesticide Guidance",
+    "login": "Login",
+    "register": "Register",
+    "dashboard": "Dashboard",
+    "logout": "Logout",
+    "language": "Language",
+    "toggleMenu": "Toggle navigation menu"
+  },
+  "home": {
+    "hero": {
+      "badge": "Soil-Aware • IPM-First • Organic Guidance",
+      "headline": "Grow Smarter. Farm Safer.",
+      "subtitle": "AgriShield connects laboratory soil test reports, crop growth context, IPM-first pesticide safety guidance, and practical organic farming alternatives in one transparent platform.",
+      "primaryCta": "Get Farming Advisory",
+      "secondaryCta": "Explore Organic Farming",
+      "pillar1": "Unit-Verified Soil Inputs",
+      "pillar2": "Evidence-Labeled Rules",
+      "pillar3": "ICAR & SHC Referenced",
+      "cardTag": "Six-Module Structured Advisory",
+      "cardTitle": "Soil Data + Crop Context -> Actionable Guidance",
+      "imageAlt": "Healthy agricultural field bathed in natural daylight representing sustainable crop management"
+    },
+    "features": {
+      "eyebrow": "Core Platform Modules",
+      "heading": "Everything Needed for Safer Crop Decisions",
+      "subheading": "Integrated tools built around Indian Soil Health Card parameters, crop reference profiles, and IPM standards.",
+      "cards": {
+        "soil": {
+          "title": "Soil Test Analysis",
+          "desc": "Upload soil report files and enter pH, EC, organic carbon, NPK, and micronutrients with explicit measurement units.",
+          "link": "Open Soil Test"
+        },
+        "advisory": {
+          "title": "Crop and Pest Advisory",
+          "desc": "Pair crop stage, field symptoms, and optional saved soil tests to generate an explainable six-module advisory.",
+          "link": "Get Farming Advisory"
+        },
+        "pesticide": {
+          "title": "Responsible Pesticide Guidance",
+          "desc": "Explore structured safety modules covering PPE, label verification, safe spraying, storage, and environmental protection.",
+          "link": "View Safety Modules"
+        },
+        "organic": {
+          "title": "Organic Farming Alternatives",
+          "desc": "Discover practical field methods including composting, vermicomposting, green manure, crop rotation, and natural pest care.",
+          "link": "Explore Organic Farming"
+        }
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "Advisory Workflow",
+      "heading": "How It Works in Four Simple Steps",
+      "subheading": "Designed for both guest farmers and registered accounts with personal record tracking.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Enter Crop and Pest Information",
+          "desc": "Select your crop, current growth stage, suspected pest, and visible field symptoms."
+        },
+        {
+          "number": "02",
+          "title": "Upload or Enter Soil Test Results",
+          "desc": "Attach a soil card PDF/image or input pH, EC, OC, and nutrients with exact lab units."
+        },
+        {
+          "number": "03",
+          "title": "Generate Farming Advisory",
+          "desc": "Inspect key findings immediately across six expandable modules with clear evidence statuses."
+        },
+        {
+          "number": "04",
+          "title": "Explore Organic & Safety Guidance",
+          "desc": "Adopt suitable soil fertility practices, biological controls, and verified safety checklists."
+        }
+      ]
+    },
+    "finalCta": {
+      "badge": "Guest & Registered Access Available",
+      "heading": "Ready to Generate Your First Farming Advisory?",
+      "subtitle": "Combine your crop observations and optional soil test report to receive structured IPM and organic guidance right away.",
+      "primaryCta": "Get Farming Advisory",
+      "secondaryCta": "Submit Soil Test"
+    }
+  },
+  "footer": {
+    "headline": "Smarter farming. Safer growing.",
+    "description": "Delivering soil test insights, IPM-first responsible pesticide guidance, and sustainable organic farming awareness for modern growers.",
+    "explore": "Explore",
+    "resources": "Resources",
+    "safeApplication": "Safe Application",
+    "ipmPractices": "IPM Practices",
+    "copyright": "© 2026 AgriShield.",
+    "sustainableMessage": "Rooted in soil health, biodiversity, and responsible crop care.",
+    "disclaimer": "Educational guidance only. Always follow certified local agricultural standards."
+  }
+}

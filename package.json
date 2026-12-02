@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "typecheck": "npm exec --prefix client -- tsc -p client/tsconfig.json --noEmit && npm exec --prefix server -- tsc -p server/tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@ljharb/tsconfig": "^0.3.2"
+  }
+}
