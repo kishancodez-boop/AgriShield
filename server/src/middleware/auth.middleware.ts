@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt, { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
-import { env } from '../config/env';
+import { env, isJwtSecretValid } from '../config/env';
 import { prisma } from '../config/prisma';
 import { AppError } from './errorHandler';
 
@@ -48,7 +48,7 @@ const extractBearerToken = (req: Request): string | null => {
 const verifyTokenAndLoadFarmer = async (
   token: string
 ): Promise<AuthenticatedFarmer> => {
-  if (!env.jwtSecret || env.jwtSecret.trim().length < 16) {
+  if (!isJwtSecretValid(env.jwtSecret, env.isProduction)) {
     throw new AppError(
       'Server authentication secret (JWT_SECRET) is not configured properly.',
       500

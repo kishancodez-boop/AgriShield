@@ -5,6 +5,7 @@ import {
   getSoilTestById,
   listRecentSoilTests,
 } from '../services/soilTest.service';
+import { ReportStorageFn } from '../services/storage/reportStorage.service';
 import { AppError } from '../middleware/errorHandler';
 
 const parseRequestBody = (body: Record<string, unknown>): unknown => {
@@ -18,30 +19,35 @@ const parseRequestBody = (body: Record<string, unknown>): unknown => {
   return body;
 };
 
-export const createSoilTestController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
-  try {
-    const rawPayload = parseRequestBody(req.body as Record<string, unknown>);
-    const validatedData = createSoilTestSchema.parse(rawPayload);
+export const createSoilTestControllerFactory =
+  (reportStorage?: ReportStorageFn) =>
+  async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const rawPayload = parseRequestBody(req.body as Record<string, unknown>);
+      const validatedData = createSoilTestSchema.parse(rawPayload);
 
-    const created = await createSoilTestRecord(
-      validatedData,
-      req.file,
-      req.farmer?.id ?? null
-    );
+      const created = await createSoilTestRecord(
+        validatedData,
+        req.file,
+        req.farmer?.id ?? null,
+        reportStorage
+      );
 
-    res.status(201).json({
-      success: true,
-      message: 'Soil test record saved successfully.',
-      data: created,
-    });
-  } catch (err) {
-    next(err);
-  }
-};
+      res.status(201).json({
+        success: true,
+        message: 'Soil test record saved successfully.',
+        data: created,
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+export const createSoilTestController = createSoilTestControllerFactory();
 
 export const getSoilTestByIdController = async (
   req: Request,

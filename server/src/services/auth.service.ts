@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { prisma } from '../config/prisma';
-import { env } from '../config/env';
+import { env, isJwtSecretValid } from '../config/env';
 import { AppError } from '../middleware/errorHandler';
 import {
   LoginFarmerInput,
@@ -39,7 +39,7 @@ export const sanitizeFarmer = (farmer: {
 });
 
 const signFarmerToken = (farmer: { id: string; email: string }): string => {
-  if (!env.jwtSecret || env.jwtSecret.trim().length < 16) {
+  if (!isJwtSecretValid(env.jwtSecret, env.isProduction)) {
     throw new AppError(
       'Server authentication secret (JWT_SECRET) is not configured properly.',
       500

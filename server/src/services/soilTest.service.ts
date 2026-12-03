@@ -2,6 +2,10 @@ import path from 'path';
 import { prisma } from '../config/prisma';
 import { AppError } from '../middleware/errorHandler';
 import { CreateSoilTestInput } from '../validators/soilTest.validator';
+import {
+  ReportStorageFn,
+  saveSoilReportFile,
+} from './storage/reportStorage.service';
 
 export interface UploadedFileMetadata {
   storedFilename: string;
@@ -12,11 +16,14 @@ export interface UploadedFileMetadata {
 export const createSoilTestRecord = async (
   input: CreateSoilTestInput,
   file?: Express.Multer.File,
-  authenticatedFarmerId?: string | null
+  authenticatedFarmerId?: string | null,
+  reportStorage: ReportStorageFn = saveSoilReportFile
 ) => {
   const safeOriginalName = file
     ? path.basename(file.originalname).replace(/[^\w.\-() ]+/g, '_').slice(0, 180)
     : null;
+
+  const storedReport = file ? await reportStorage(file) : null;
 
   const record = await prisma.soilTest.create({
     data: {
@@ -33,7 +40,7 @@ export const createSoilTestRecord = async (
       sulphur: input.sulphur ?? null,
       boron: input.boron ?? null,
       nutrientUnits: input.nutrientUnits,
-      reportFilePath: file ? path.basename(file.path) : null,
+      reportFilePath: storedReport ? storedReport.storedFilePath : null,
       reportFileName: safeOriginalName,
       reportMimeType: file ? file.mimetype : null,
     },
